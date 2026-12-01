@@ -94,15 +94,22 @@ def main():
     try:
         driver = connect_to_chrome()
     except Exception as e:
-        print(e)
+        print(f"Can't connect to Chrome: {e}")
 
-    engine = chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH)
-    #engine.configure({"UCI_LimitStrength": True, "UCI_Elo": 1500})
+    try:
+        engine = chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH)
+        #engine.configure({"UCI_LimitStrength": True, "UCI_Elo": 1500})
+    except Exception as e:
+        print(f"Can't open Stockfish: {e}")
+
+
     last_fen = ""
     my_color = ""
 
     while my_color not in ['w', 'b']:
         my_color = input("Type your color: ").strip().lower()
+
+    board = chess.Board()
 
     try:
         while True:
@@ -118,7 +125,8 @@ def main():
 
                 if current_turn == my_color:
                     try:
-                        board = chess.Board(fen)
+
+                        board.set_fen(fen)
                         result = engine.play(board, chess.engine.Limit(depth=20))
 
                         #print(f"FEN: {fen}")
@@ -127,7 +135,9 @@ def main():
                         print(e)
                 else:
                     print("Waiting...")
-            time.sleep(1)
+
+            time.sleep(0.3)
+
     except KeyboardInterrupt:
         pass
     finally:
